@@ -16,11 +16,18 @@ export class SeedRoles1682166000000 implements MigrationInterface {
       VALUES (${RolesType.USER}, 'user')
       ON CONFLICT (id) DO NOTHING;
     `);
+
+    // Insert TEACHER role
+    await queryRunner.query(`
+      INSERT INTO role (id, name)
+      VALUES (${RolesType.TEACHER}, 'teacher')
+      ON CONFLICT (id) DO NOTHING;
+    `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `DELETE FROM role WHERE id IN (${RolesType.ADMIN}, ${RolesType.USER})`,
+      `DELETE FROM role WHERE id IN (${RolesType.ADMIN}, ${RolesType.USER}, ${RolesType.TEACHER})`,
     );
   }
 }

@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { Role } from './role.entity';
 
 @Entity()
@@ -18,6 +25,15 @@ export class User {
   @Column()
   password: string;
 
+  @Column({ default: false })
+  isBlocked: boolean;
+
   @ManyToOne(() => Role, (role) => role.users)
   role: Role;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

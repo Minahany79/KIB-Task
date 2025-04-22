@@ -23,14 +23,13 @@ export class AuthGuard implements CanActivate {
         'Authorization token is missing or malformed.',
       );
     }
-    try {
-      const payload = await this.jwtService.verifyAccessToken(token);
-      const user = await this.usersService.findOne(payload.sub);
-      if (!user) return false;
-      request.user = payload;
-      return true;
-    } catch (error) {
-      throw new UnauthorizedException('Invalid or expired token.');
+    const payload = await this.jwtService.verifyAccessToken(token);
+    const user = await this.usersService.findOne(payload.sub);
+    if (!user) return false;
+    if (user.isBlocked) {
+      throw new UnauthorizedException('Your account has been blocked.');
     }
+    request.user = payload;
+    return true;
   }
 }

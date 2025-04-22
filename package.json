@@ -13,9 +13,10 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix",
-    "migration:generate": "npm run typeorm -- migration:generate -d src/database/datasource.ts",
+    "typeorm": "typeorm-ts-node-commonjs",
+    "migration:generate": "npm run typeorm -- migration:generate -d database/datasource.ts",
     "migration:run": "npm run build && npm run typeorm -- migration:run -d dist/database/datasource.js",
-    "migration:revert": "npm run typeorm -- migration:revert -d src/database/datasource.ts"
+    "migration:revert": "npm run typeorm -- migration:revert -d database/datasource.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.0.0",

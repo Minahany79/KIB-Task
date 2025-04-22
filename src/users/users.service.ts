@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from '../auth/dto/create-user.dto';
@@ -21,7 +21,16 @@ export class UsersService {
   }
 
   async findAll(): Promise<User[]> {
-    return await this.userRepository.find();
+    return await this.userRepository.find({
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        isBlocked: true,
+      },
+      relations: ['role'],
+    });
   }
 
   async findOne(id: string): Promise<User | null> {
@@ -36,7 +45,12 @@ export class UsersService {
     return await this.userRepository.update(id, updateUserDto);
   }
 
-  async remove(id: string): Promise<void> {
-    await this.userRepository.delete(id);
+  async toggleBlock(id: string): Promise<User> {
+    const user = await this.findOne(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    user.isBlocked = !user.isBlocked;
+    return await this.userRepository.save(user);
   }
 }

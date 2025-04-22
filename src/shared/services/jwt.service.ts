@@ -10,28 +10,44 @@ export class JwtTokenService {
   ) {}
 
   signAccessToken(payload: any): string {
-    const secret = this.configService.get<string>('JWT_ACCESS_TOKEN_SECRET');
-    const expiresIn = this.configService.get<string>(
-      'JWT_ACCESS_TOKEN_EXPIRATION',
-    );
-    return this.jwtService.sign(payload, { secret, expiresIn });
+    try {
+      const secret = this.configService.get<string>('JWT_ACCESS_TOKEN_SECRET');
+      const expiresIn = this.configService.get<string>(
+        'JWT_ACCESS_TOKEN_EXPIRATION',
+      );
+      return this.jwtService.sign(payload, { secret, expiresIn });
+    } catch (error) {
+      throw new Error(`Error signing access token: ${error.message}`);
+    }
   }
 
   signRefreshToken(payload: any): string {
-    const secret = this.configService.get<string>('JWT_REFRESH_TOKEN_SECRET');
-    const expiresIn = this.configService.get<string>(
-      'JWT_REFRESH_TOKEN_EXPIRATION',
-    );
-    return this.jwtService.sign(payload, { secret, expiresIn });
+    try {
+      const secret = this.configService.get<string>('JWT_REFRESH_TOKEN_SECRET');
+      const expiresIn = this.configService.get<string>(
+        'JWT_REFRESH_TOKEN_EXPIRATION',
+      );
+      return this.jwtService.sign(payload, { secret, expiresIn });
+    } catch (error) {
+      throw new Error(`Error signing refresh token: ${error.message}`);
+    }
   }
 
   verifyAccessToken(token: string): any {
-    const secret = this.configService.get<string>('JWT_ACCESS_TOKEN_SECRET');
-    return this.jwtService.verify(token, { secret });
+    try {
+      const secret = this.configService.get<string>('JWT_ACCESS_TOKEN_SECRET');
+      return this.jwtService.verify(token, { secret });
+    } catch (error) {
+      throw new Error(`Error verifying access token: ${error.message}`);
+    }
   }
 
   verifyRefreshToken(token: string): any {
-    const secret = this.configService.get<string>('JWT_REFRESH_TOKEN_SECRET');
-    return this.jwtService.verify(token, { secret });
+    try {
+      const secret = this.configService.get<string>('JWT_REFRESH_TOKEN_SECRET');
+      return this.jwtService.verify(token, { secret });
+    } catch (error) {
+      throw new Error(`Error verifying refresh token: ${error.message}`);
+    }
   }
 }
