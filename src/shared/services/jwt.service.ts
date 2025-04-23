@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
@@ -17,7 +17,9 @@ export class JwtTokenService {
       );
       return this.jwtService.sign(payload, { secret, expiresIn });
     } catch (error) {
-      throw new Error(`Error signing access token: ${error.message}`);
+      throw new UnauthorizedException(
+        `Failed to sign access token: ${error.message}`,
+      );
     }
   }
 
@@ -29,7 +31,9 @@ export class JwtTokenService {
       );
       return this.jwtService.sign(payload, { secret, expiresIn });
     } catch (error) {
-      throw new Error(`Error signing refresh token: ${error.message}`);
+      throw new UnauthorizedException(
+        `Failed to sign refresh token: ${error.message}`,
+      );
     }
   }
 
@@ -38,7 +42,7 @@ export class JwtTokenService {
       const secret = this.configService.get<string>('JWT_ACCESS_TOKEN_SECRET');
       return this.jwtService.verify(token, { secret });
     } catch (error) {
-      throw new Error(`Error verifying access token: ${error.message}`);
+      throw new UnauthorizedException(`Invalid access token: ${error.message}`);
     }
   }
 
@@ -47,7 +51,9 @@ export class JwtTokenService {
       const secret = this.configService.get<string>('JWT_REFRESH_TOKEN_SECRET');
       return this.jwtService.verify(token, { secret });
     } catch (error) {
-      throw new Error(`Error verifying refresh token: ${error.message}`);
+      throw new UnauthorizedException(
+        `Invalid refresh token: ${error.message}`,
+      );
     }
   }
 }

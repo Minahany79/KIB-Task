@@ -19,9 +19,7 @@ export class AuthGuard implements CanActivate {
     const token = request.headers['authorization']?.split(' ')[1];
 
     if (!token) {
-      throw new UnauthorizedException(
-        'Authorization token is missing or malformed.',
-      );
+      throw new UnauthorizedException('Authorization token is missing.');
     }
     const payload = await this.jwtService.verifyAccessToken(token);
     const user = await this.usersService.findOne(payload.sub);
@@ -29,7 +27,7 @@ export class AuthGuard implements CanActivate {
     if (user.isBlocked) {
       throw new UnauthorizedException('Your account has been blocked.');
     }
-    request.user = payload;
+    request.userData = user;
     return true;
   }
 }

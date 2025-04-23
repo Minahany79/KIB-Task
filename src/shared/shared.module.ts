@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtTokenService } from './services/jwt.service';
+import { ZoomService } from './services/zoom.service';
 
 @Global()
 @Module({
@@ -32,12 +33,11 @@ import { JwtTokenService } from './services/jwt.service';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_ACCESS_SECRET'),
-        signOptions: { expiresIn: '1h' },
       }),
       inject: [ConfigService],
     }),
   ],
-  providers: [JwtTokenService],
-  exports: [JwtTokenService],
+  providers: [JwtTokenService, ZoomService],
+  exports: [JwtTokenService, ZoomService],
 })
 export class SharedModule {}

@@ -18,8 +18,8 @@ export class RolesGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
     const userData = context.switchToHttp().getRequest().userData;
-    if (!requiredRoles?.includes(userData.roleId)) {
-      throw new ForbiddenException({ message: 'FORBIDDEN' });
+    if (!requiredRoles?.includes(userData.role.id)) {
+      throw new ForbiddenException();
     }
     return true;
   }

@@ -34,7 +34,10 @@ export class UsersService {
   }
 
   async findOne(id: string): Promise<User | null> {
-    return await this.userRepository.findOneBy({ id });
+    return await this.userRepository.findOne({
+      where: { id },
+      relations: ['role'],
+    });
   }
 
   async findOneByEmail(email: string): Promise<User | null> {
