@@ -1,20 +1,33 @@
-import { Controller, Get, Body, Patch, Param, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Body,
+  Patch,
+  Param,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { AuthGuard } from 'src/shared/guards/auth.guard';
 import { RolesGuard } from 'src/shared/guards/roles.guard';
 import { Roles } from 'src/shared/decorators/roles.decorator';
 import { RolesType } from 'src/shared/enums/roles.enum';
+import { PaginationService } from '../shared/services/pagination.service';
 
 @UseGuards(AuthGuard, RolesGuard)
 @Roles(RolesType.ADMIN)
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly paginationService: PaginationService,
+  ) {}
 
   @Get()
-  findAll() {
-    return this.usersService.findAll();
+  findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
+    const options = this.paginationService.createPaginationOptions(page, limit);
+    return this.usersService.findAll(options);
   }
 
   @Get(':id')

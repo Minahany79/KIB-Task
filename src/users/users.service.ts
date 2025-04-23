@@ -4,12 +4,15 @@ import { Repository } from 'typeorm';
 import { CreateUserDto } from '../auth/dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
+import { PaginationService } from '../shared/services/pagination.service';
+import { PaginationOptions } from '../shared/interfaces/pagination';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    private readonly paginationService: PaginationService,
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
@@ -20,17 +23,20 @@ export class UsersService {
     return await this.userRepository.save(newUser);
   }
 
-  async findAll(): Promise<User[]> {
-    return await this.userRepository.find({
-      select: {
-        id: true,
-        email: true,
-        firstName: true,
-        lastName: true,
-        isBlocked: true,
-      },
-      relations: ['role'],
-    });
+  async findAll(options?: PaginationOptions) {
+    const queryBuilder = this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.role', 'role')
+      .select([
+        'user.id',
+        'user.email',
+        'user.firstName',
+        'user.lastName',
+        'user.isBlocked',
+        'role',
+      ]);
+
+    return this.paginationService.paginate(queryBuilder, options);
   }
 
   async findOne(id: string): Promise<User | null> {
