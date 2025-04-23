@@ -13,7 +13,7 @@ import { AuthGuard } from 'src/shared/guards/auth.guard';
 import { RolesGuard } from 'src/shared/guards/roles.guard';
 import { Roles } from 'src/shared/decorators/roles.decorator';
 import { RolesType } from 'src/shared/enums/roles.enum';
-import { PaginationService } from '../shared/services/pagination.service';
+import { PaginationService } from 'src/shared/services/pagination.service';
 
 @UseGuards(AuthGuard, RolesGuard)
 @Roles(RolesType.ADMIN)

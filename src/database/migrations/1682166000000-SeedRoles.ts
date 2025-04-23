@@ -1,5 +1,5 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
-import { RolesType } from '../../src/shared/enums/roles.enum';
+import { RolesType } from '../../shared/enums/roles.enum';
 
 export class SeedRoles1682166000000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {

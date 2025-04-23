@@ -4,8 +4,8 @@ import {
   ExecutionContext,
   UnauthorizedException,
 } from '@nestjs/common';
+import { UsersService } from 'src/modules/users/users.service';
 import { JwtTokenService } from 'src/shared/services/jwt.service';
-import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class AuthGuard implements CanActivate {

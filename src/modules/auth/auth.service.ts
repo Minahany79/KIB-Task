@@ -1,11 +1,11 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { JwtTokenService } from 'src/shared/services/jwt.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { RolesType } from 'src/shared/enums/roles.enum';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class AuthService {

@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { IsString, IsEmail, IsStrongPassword } from 'class-validator';
-import { CreateUserDto } from '../../auth/dto/create-user.dto';
+import { CreateUserDto } from 'src/modules/auth/dto/create-user.dto';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
   @IsString({ message: 'Name must be a string' })

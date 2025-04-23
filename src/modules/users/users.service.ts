@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CreateUserDto } from '../auth/dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
-import { PaginationService } from '../shared/services/pagination.service';
-import { PaginationOptions } from '../shared/interfaces/pagination';
+import { PaginationOptions } from 'src/shared/interfaces/pagination';
+import { PaginationService } from 'src/shared/services/pagination.service';
+import { CreateUserDto } from '../auth/dto/create-user.dto';
 
 @Injectable()
 export class UsersService {

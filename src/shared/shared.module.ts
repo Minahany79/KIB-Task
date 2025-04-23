@@ -5,6 +5,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { JwtTokenService } from './services/jwt.service';
 import { ZoomService } from './services/zoom.service';
 import { PaginationService } from './services/pagination.service';
+import { EmailService } from './services/email.service';
 
 @Global()
 @Module({
@@ -38,7 +39,7 @@ import { PaginationService } from './services/pagination.service';
       inject: [ConfigService],
     }),
   ],
-  providers: [JwtTokenService, ZoomService, PaginationService],
-  exports: [JwtTokenService, ZoomService, PaginationService],
+  providers: [JwtTokenService, ZoomService, PaginationService, EmailService],
+  exports: [JwtTokenService, ZoomService, PaginationService, EmailService],
 })
 export class SharedModule {}
