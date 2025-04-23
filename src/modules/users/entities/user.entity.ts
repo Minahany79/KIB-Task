@@ -28,6 +28,15 @@ export class User {
   @Column({ default: false })
   isBlocked: boolean;
 
+  @Column({ default: false })
+  isAccountVerified: boolean;
+
+  @Column()
+  phoneNumber: string;
+
+  @Column()
+  countryCode: string;
+
   @ManyToOne(() => Role, (role) => role.users)
   role: Role;
 

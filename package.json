@@ -19,6 +19,7 @@
     "migration:revert": "npm run typeorm -- migration:revert -d database/datasource.ts"
   },
   "dependencies": {
+    "@nestjs-modules/ioredis": "^2.0.2",
     "@nestjs-modules/mailer": "^2.0.2",
     "@nestjs/common": "^10.0.0",
     "@nestjs/config": "^4.0.2",

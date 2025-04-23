@@ -2,16 +2,20 @@ import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
+import { RedisModule, RedisModuleOptions } from '@nestjs-modules/ioredis';
 import { JwtTokenService } from './services/jwt.service';
 import { ZoomService } from './services/zoom.service';
 import { PaginationService } from './services/pagination.service';
 import { EmailService } from './services/email.service';
+import { HelperService } from './services/helper.service';
+import { OtpVerificationService } from './services/otp-verification.service';
 
 @Global()
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      expandVariables: true,
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
     }),
     TypeOrmModule.forRootAsync({
@@ -30,6 +34,15 @@ import { EmailService } from './services/email.service';
       }),
       inject: [ConfigService],
     }),
+    RedisModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService): RedisModuleOptions => {
+        return {
+          type: 'single',
+          url: `redis://:${config.get('REDIS_PASSWORD')}@${config.get('REDIS_HOST')}:${config.get('REDIS_PORT')}`,
+        };
+      },
+    }),
     JwtModule.registerAsync({
       global: true,
       imports: [ConfigModule],
@@ -39,7 +52,21 @@ import { EmailService } from './services/email.service';
       inject: [ConfigService],
     }),
   ],
-  providers: [JwtTokenService, ZoomService, PaginationService, EmailService],
-  exports: [JwtTokenService, ZoomService, PaginationService, EmailService],
+  providers: [
+    JwtTokenService,
+    ZoomService,
+    PaginationService,
+    EmailService,
+    HelperService,
+    OtpVerificationService,
+  ],
+  exports: [
+    JwtTokenService,
+    ZoomService,
+    PaginationService,
+    EmailService,
+    HelperService,
+    OtpVerificationService,
+  ],
 })
 export class SharedModule {}

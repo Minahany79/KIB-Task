@@ -1,7 +1,4 @@
-export const generateVerifyAccountTemplate = (
-  firstName: string,
-  otp: string,
-): string => `
+export const generateVerifyAccountTemplate = (otp: string): string => `
 <!DOCTYPE html>
 <html>
 <head>
@@ -45,7 +42,7 @@ export const generateVerifyAccountTemplate = (
       <h2>Verify Your Account</h2>
     </div>
     
-    <p>Hi ${firstName},</p>
+    <p>Hi Dear,</p>
     <p>Thank you for registering! To complete your account setup, please use the following verification code:</p>
     
     <div class="otp-container">

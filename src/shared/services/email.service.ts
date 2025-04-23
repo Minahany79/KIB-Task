@@ -38,12 +38,8 @@ export class EmailService {
     }
   }
 
-  async sendVerificationEmail(
-    to: string,
-    firstName: string,
-    otp: string,
-  ): Promise<void> {
-    const html = generateVerifyAccountTemplate(firstName, otp);
+  async sendVerificationEmail(to: string, otp: string): Promise<void> {
+    const html = generateVerifyAccountTemplate(otp);
     await this.sendEmail(to, 'Verify Your Account', html);
   }
 }

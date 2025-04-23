@@ -1,24 +1,24 @@
 import {
-  IsString,
   IsEmail,
-  IsNotEmpty,
+  IsString,
+  MinLength,
+  Matches,
   IsStrongPassword,
+  IsNotEmpty,
 } from 'class-validator';
 
 export class CreateUserDto {
-  @IsString({ message: 'First name must be a string' })
-  @IsNotEmpty({ message: 'First name is required' })
+  @IsString()
+  @MinLength(2)
   firstName: string;
 
-  @IsString({ message: 'Last name must be a string' })
-  @IsNotEmpty({ message: 'Last name is required' })
+  @IsString()
+  @MinLength(2)
   lastName: string;
 
-  @IsEmail({}, { message: 'Email must be a valid email address' })
-  @IsNotEmpty({ message: 'Email is required' })
+  @IsEmail()
   email: string;
 
-  @IsString({ message: 'Password must be a string' })
   @IsStrongPassword(
     {
       minLength: 8,
@@ -28,10 +28,19 @@ export class CreateUserDto {
     },
     {
       message:
-        'Password must be strong (include uppercase, lowercase, numbers, and symbols)',
+        'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, and one number',
     },
   )
   password: string;
+
+  @IsString()
+  @Matches(/^\+?[1-9]\d{1,14}$/, {
+    message: 'Phone number must be a valid E.164 format',
+  })
+  phoneNumber: string;
+
+  @IsNotEmpty()
+  countryCode: string;
 
   roleId: number;
 }
