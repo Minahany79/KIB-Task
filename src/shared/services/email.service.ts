@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { createTransport, Transporter } from 'nodemailer';
 import { generateVerifyAccountTemplate } from '../templates/verify-account.template';
 
@@ -12,7 +12,7 @@ export class EmailService {
       port: parseInt(process.env.SMTP_PORT),
       secure: process.env.SMTP_SECURE === 'true',
       auth: {
-        user: process.env.SMTP_USER,
+        user: process.env.SMTP_USERNAME,
         pass: process.env.SMTP_PASSWORD,
       },
     });
@@ -32,9 +32,7 @@ export class EmailService {
         html,
       });
     } catch (error) {
-      throw new InternalServerErrorException(
-        `Failed to send email: ${error.message}`,
-      );
+      console.error(`Failed to send email: ${error.message}`);
     }
   }
 

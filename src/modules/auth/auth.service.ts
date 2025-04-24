@@ -6,19 +6,21 @@ import { JwtTokenService } from 'src/shared/services/jwt.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { RolesType } from 'src/shared/enums/roles.enum';
 import { UsersService } from '../users/users.service';
+import { OtpVerificationService } from 'src/shared/services/otp-verification.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtTokenService: JwtTokenService,
+    private readonly otpVerificationService: OtpVerificationService,
   ) {}
 
   async login(
     loginDto: LoginDto,
   ): Promise<{ accessToken: string; refreshToken: string }> {
     const { email, password } = loginDto;
-    const user = await this.usersService.findOneByEmail(email);
+    const user = await this.usersService.findOneByVerifiedEmail(email);
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -49,18 +51,21 @@ export class AuthService {
 
   async register(createUserDto: CreateUserDto): Promise<{ message: string }> {
     const { email, password } = createUserDto;
-    const existingUser = await this.usersService.findOneByEmail(email);
+    const existingUser = await this.usersService.findOneByVerifiedEmail(email);
     if (existingUser) {
       throw new UnauthorizedException('Email is already in use');
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    await this.usersService.create({
+    const newUser = await this.usersService.create({
       ...createUserDto,
       password: hashedPassword,
       roleId: RolesType.USER,
     });
 
-    return { message: 'User registered successfully' };
+    this.otpVerificationService.sendOtp(createUserDto.email, newUser.id);
+    return {
+      message: 'User registered successfully, please verify your email.',
+    };
   }
 }

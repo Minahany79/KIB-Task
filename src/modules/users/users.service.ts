@@ -46,8 +46,11 @@ export class UsersService {
     });
   }
 
-  async findOneByEmail(email: string): Promise<User | null> {
-    return await this.userRepository.findOneBy({ email });
+  async findOneByVerifiedEmail(email: string): Promise<User | null> {
+    return await this.userRepository.findOneBy({
+      email,
+      isAccountVerified: true,
+    });
   }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
