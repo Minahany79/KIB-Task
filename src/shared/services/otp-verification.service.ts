@@ -24,8 +24,8 @@ export class OtpVerificationService {
     this.OTP_VALIDITY = this.configService.get<number>('OTP_VALIDITY');
   }
 
-  async sendOtp(email: string, userId: string): Promise<void> {
-    const redisKey = this.getRedisKey(userId);
+  async sendOtp(email: string): Promise<void> {
+    const redisKey = this.getRedisKey(email);
 
     // Fetch or initialize Redis data
     let redisData = await this.fetchOrInitializeRedisData(redisKey);
@@ -51,8 +51,8 @@ export class OtpVerificationService {
     this.emailService.sendVerificationEmail(email, otp);
   }
 
-  async verifyOtp(userId: string, userProvidedOtp: string): Promise<void> {
-    const redisKey = this.getRedisKey(userId);
+  async verifyOtp(email: string, userProvidedOtp: string): Promise<void> {
+    const redisKey = this.getRedisKey(email);
 
     // Fetch existing Redis data
     const redisData = await this.fetchOrInitializeRedisData(redisKey);
@@ -88,8 +88,8 @@ export class OtpVerificationService {
     await this.redisService.del(redisKey);
   }
 
-  private getRedisKey(userId: string): string {
-    return `${RedisKeyPrefix.OTP}:${RedisKeyPrefix.USER}:${userId}`;
+  private getRedisKey(email: string): string {
+    return `${RedisKeyPrefix.OTP}:${RedisKeyPrefix.USER}:${email}`;
   }
 
   private async fetchOrInitializeRedisData(

@@ -23,6 +23,16 @@ export class UsersService {
     return await this.userRepository.save(newUser);
   }
 
+  async upsert(createUserDto: CreateUserDto) {
+    return this.userRepository.upsert(
+      {
+        ...createUserDto,
+        role: { id: createUserDto.roleId },
+      },
+      ['email'],
+    );
+  }
+
   async findAll(options?: PaginationOptions) {
     const queryBuilder = this.userRepository
       .createQueryBuilder('user')

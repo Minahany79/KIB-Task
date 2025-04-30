@@ -57,13 +57,12 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = await this.usersService.create({
+    await this.usersService.upsert({
       ...createUserDto,
       password: hashedPassword,
       roleId: RolesType.USER,
     });
-
-    this.otpVerificationService.sendOtp(createUserDto.email, newUser.id);
+    this.otpVerificationService.sendOtp(createUserDto.email);
     return {
       message: 'User registered successfully, please verify your email.',
     };
