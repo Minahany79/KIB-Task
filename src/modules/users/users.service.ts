@@ -1,11 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 import { PaginationOptions } from 'src/shared/interfaces/pagination';
 import { PaginationService } from 'src/shared/services/pagination.service';
 import { CreateUserDto } from '../auth/dto/create-user.dto';
+import * as bcrypt from 'bcrypt';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Injectable()
 export class UsersService {
@@ -57,14 +62,15 @@ export class UsersService {
   }
 
   async findOneByVerifiedEmail(email: string): Promise<User | null> {
-    return await this.userRepository.findOneBy({
-      email,
-      isAccountVerified: true,
+    return await this.userRepository.findOne({
+      where: {
+        email,
+        isAccountVerified: true,
+      },
+      relations: {
+        role: true,
+      },
     });
-  }
-
-  async update(id: string, updateUserDto: UpdateUserDto) {
-    return await this.userRepository.update(id, updateUserDto);
   }
 
   async toggleBlock(id: string): Promise<User> {
@@ -74,5 +80,24 @@ export class UsersService {
     }
     user.isBlocked = !user.isBlocked;
     return await this.userRepository.save(user);
+  }
+
+  async changePassword(
+    userId: string,
+    changePasswordDto: ChangePasswordDto,
+  ): Promise<void> {
+    const user = await this.findOne(userId);
+
+    const isPasswordValid = await bcrypt.compare(
+      changePasswordDto.currentPassword,
+      user.password,
+    );
+
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Current password is incorrect');
+    }
+
+    const hashedPassword = await bcrypt.hash(changePasswordDto.newPassword, 10);
+    await this.userRepository.update(userId, { password: hashedPassword });
   }
 }

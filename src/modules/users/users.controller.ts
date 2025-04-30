@@ -8,15 +8,15 @@ import {
   Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { AuthGuard } from 'src/shared/guards/auth.guard';
 import { RolesGuard } from 'src/shared/guards/roles.guard';
 import { Roles } from 'src/shared/decorators/roles.decorator';
 import { RolesType } from 'src/shared/enums/roles.enum';
 import { PaginationService } from 'src/shared/services/pagination.service';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { GetUser } from 'src/shared/decorators/get-user.decorator';
 
 @UseGuards(AuthGuard, RolesGuard)
-@Roles(RolesType.ADMIN)
 @Controller('users')
 export class UsersController {
   constructor(
@@ -25,23 +25,31 @@ export class UsersController {
   ) {}
 
   @Get()
+  @Roles(RolesType.ADMIN)
   findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
     const options = this.paginationService.createPaginationOptions(page, limit);
     return this.usersService.findAll(options);
   }
 
   @Get(':id')
+  @Roles(RolesType.ADMIN)
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
-  }
-
   @Patch(':id/toggle-block')
+  @Roles(RolesType.ADMIN)
   async toggleBlock(@Param('id') id: string) {
     return this.usersService.toggleBlock(id);
+  }
+
+  @Patch('/change-password')
+  @Roles(RolesType.USER)
+  async changePassword(
+    @GetUser('id') userId: string,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
+    await this.usersService.changePassword(userId, changePasswordDto);
+    return { message: 'Password changed successfully' };
   }
 }
