@@ -6,7 +6,10 @@ import {
   Param,
   UseGuards,
   Query,
+  UseInterceptors,
+  UploadedFile,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { UsersService } from './users.service';
 import { AuthGuard } from 'src/shared/guards/auth.guard';
 import { RolesGuard } from 'src/shared/guards/roles.guard';
@@ -15,6 +18,7 @@ import { RolesType } from 'src/shared/enums/roles.enum';
 import { PaginationService } from 'src/shared/services/pagination.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { GetUser } from 'src/shared/decorators/get-user.decorator';
+import { PicturePipe } from 'src/shared/pipes/picture.pipe';
 
 @UseGuards(AuthGuard, RolesGuard)
 @Controller('users')
@@ -51,5 +55,15 @@ export class UsersController {
   ) {
     await this.usersService.changePassword(userId, changePasswordDto);
     return { message: 'Password changed successfully' };
+  }
+
+  @Patch('profile-picture')
+  @UseInterceptors(FileInterceptor('profilePic'))
+  @Roles(RolesType.USER)
+  async updateProfilePicture(
+    @GetUser('id') userId: string,
+    @UploadedFile(PicturePipe) profilePic: Express.Multer.File,
+  ) {
+    return await this.usersService.updateProfilePicture(userId, profilePic);
   }
 }

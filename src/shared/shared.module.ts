@@ -9,6 +9,7 @@ import { PaginationService } from './services/pagination.service';
 import { EmailService } from './services/email.service';
 import { HelperService } from './services/helper.service';
 import { OtpVerificationService } from './services/otp-verification.service';
+import { FileService } from './services/file.service';
 
 @Global()
 @Module({
@@ -59,6 +60,7 @@ import { OtpVerificationService } from './services/otp-verification.service';
     EmailService,
     HelperService,
     OtpVerificationService,
+    FileService,
   ],
   exports: [
     JwtTokenService,
@@ -67,6 +69,7 @@ import { OtpVerificationService } from './services/otp-verification.service';
     EmailService,
     HelperService,
     OtpVerificationService,
+    FileService,
   ],
 })
 export class SharedModule {}

@@ -25,6 +25,9 @@ export class User {
   @Column()
   password: string;
 
+  @Column({ nullable: true })
+  profilePicPath: string;
+
   @Column({ default: false })
   isBlocked: boolean;
 

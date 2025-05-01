@@ -11,6 +11,8 @@ import { PaginationService } from 'src/shared/services/pagination.service';
 import { CreateUserDto } from '../auth/dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { FileService } from 'src/shared/services/file.service';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class UsersService {
@@ -18,6 +20,8 @@ export class UsersService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     private readonly paginationService: PaginationService,
+    private readonly fileService: FileService,
+    private readonly configService: ConfigService,
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
@@ -99,5 +103,26 @@ export class UsersService {
 
     const hashedPassword = await bcrypt.hash(changePasswordDto.newPassword, 10);
     await this.userRepository.update(userId, { password: hashedPassword });
+  }
+
+  async updateProfilePicture(userId: string, file: Express.Multer.File) {
+    const user = await this.findOne(userId);
+
+    // Delete old profile picture if exists
+    if (user.profilePicPath) {
+      await this.fileService.deleteFile(user.profilePicPath);
+    }
+
+    // Save new profile picture
+    const profilePicPath = await this.fileService.saveFile(
+      file,
+      this.configService.get<string>('PROFILE_PICTURES_PATH'),
+      userId,
+    );
+
+    // Update user profile picture path in database
+    user.profilePicPath = profilePicPath;
+    await this.userRepository.save(user);
+    return { profilePicPath };
   }
 }
