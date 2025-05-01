@@ -19,6 +19,7 @@ import { PaginationService } from 'src/shared/services/pagination.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { GetUser } from 'src/shared/decorators/get-user.decorator';
 import { PicturePipe } from 'src/shared/pipes/picture.pipe';
+import { User } from './entities/user.entity';
 
 @UseGuards(AuthGuard, RolesGuard)
 @Controller('users')
@@ -33,6 +34,21 @@ export class UsersController {
   findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
     const options = this.paginationService.createPaginationOptions(page, limit);
     return this.usersService.findAll(options);
+  }
+
+  @Get('profile')
+  @Roles(RolesType.USER, RolesType.ADMIN, RolesType.TEACHER)
+  async getProfile(@GetUser() user: User) {
+    return {
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      phoneNumber: user.phoneNumber,
+      countryCode: user.countryCode,
+      profilePicPath: user.profilePicPath,
+      role: user.role,
+      createdAt: user.createdAt,
+    };
   }
 
   @Get(':id')
