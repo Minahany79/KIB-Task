@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createTransport, Transporter } from 'nodemailer';
 import { generateVerifyAccountTemplate } from '../templates/verify-account.template';
+import { generateResetPasswordTemplate } from '../templates/reset-password.template';
 
 @Injectable()
 export class EmailService {
@@ -39,5 +40,10 @@ export class EmailService {
   async sendVerificationEmail(to: string, otp: string): Promise<void> {
     const html = generateVerifyAccountTemplate(otp);
     await this.sendEmail(to, 'Verify Your Account', html);
+  }
+
+  async sendPasswordResetEmail(to: string, otp: string): Promise<void> {
+    const html = generateResetPasswordTemplate(otp);
+    await this.sendEmail(to, 'Reset Your Password', html);
   }
 }

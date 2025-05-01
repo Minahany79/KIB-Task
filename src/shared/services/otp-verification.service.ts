@@ -6,6 +6,7 @@ import { HelperService } from './helper.service';
 import { EmailService } from './email.service';
 import { OtpRedisData } from '../interfaces/otp';
 import { RedisKeyPrefix } from '../enums/redis.enum';
+import { OtpType } from '../enums/otp.enum';
 
 @Injectable()
 export class OtpVerificationService {
@@ -24,7 +25,7 @@ export class OtpVerificationService {
     this.OTP_VALIDITY = this.configService.get<number>('OTP_VALIDITY');
   }
 
-  async sendOtp(email: string): Promise<void> {
+  async sendOtp(email: string, type: OtpType): Promise<void> {
     const redisKey = this.getRedisKey(email);
 
     // Fetch or initialize Redis data
@@ -48,7 +49,15 @@ export class OtpVerificationService {
     // Save the updated Redis data
     await this.saveRedisData(redisKey, redisData, this.OTP_VALIDITY);
 
-    this.emailService.sendVerificationEmail(email, otp);
+    // Send appropriate email based on type
+    switch (type) {
+      case OtpType.RESET_PASSWORD:
+        await this.emailService.sendPasswordResetEmail(email, otp);
+        break;
+      case OtpType.VERIFY_ACCOUNT:
+        await this.emailService.sendVerificationEmail(email, otp);
+        break;
+    }
   }
 
   async verifyOtp(email: string, userProvidedOtp: string): Promise<void> {

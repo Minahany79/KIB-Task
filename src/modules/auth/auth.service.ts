@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  NotFoundException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
@@ -6,8 +10,11 @@ import { JwtTokenService } from 'src/shared/services/jwt.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CreateAdminDto } from './dto/create-admin.dto';
 import { RolesType } from 'src/shared/enums/roles.enum';
+import { OtpType } from 'src/shared/enums/otp.enum';
 import { UsersService } from '../users/users.service';
 import { OtpVerificationService } from 'src/shared/services/otp-verification.service';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -64,7 +71,10 @@ export class AuthService {
       role: { id: RolesType.USER },
     });
 
-    await this.otpVerificationService.sendOtp(createUserDto.email);
+    await this.otpVerificationService.sendOtp(
+      createUserDto.email,
+      OtpType.VERIFY_ACCOUNT,
+    );
     return {
       message: 'User registered successfully, please verify your email.',
     };
@@ -89,6 +99,50 @@ export class AuthService {
 
     return {
       message: 'Admin user created successfully',
+    };
+  }
+
+  async forgotPassword(
+    forgotPasswordDto: ForgotPasswordDto,
+  ): Promise<{ message: string }> {
+    const user = await this.usersService.findOneByVerifiedEmail(
+      forgotPasswordDto.email,
+    );
+    if (!user) {
+      throw new NotFoundException(
+        'If this email exists, you will receive a password reset code',
+      );
+    }
+
+    await this.otpVerificationService.sendOtp(
+      user.email,
+      OtpType.RESET_PASSWORD,
+    );
+
+    return {
+      message: 'If this email exists, you will receive a password reset code',
+    };
+  }
+
+  async resetPassword(
+    resetPasswordDto: ResetPasswordDto,
+  ): Promise<{ message: string }> {
+    const { email, otp, newPassword } = resetPasswordDto;
+
+    // Verify OTP
+    await this.otpVerificationService.verifyOtp(email, otp);
+
+    // Get user and update password
+    const user = await this.usersService.findOneByVerifiedEmail(email);
+    if (!user) {
+      throw new UnauthorizedException('Invalid email');
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await this.usersService.updatePassword(user.id, hashedPassword);
+
+    return {
+      message: 'Password has been reset successfully',
     };
   }
 }

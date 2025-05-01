@@ -124,4 +124,8 @@ export class UsersService {
     await this.userRepository.save(user);
     return { profilePicPath };
   }
+
+  async updatePassword(userId: string, hashedPassword: string): Promise<void> {
+    await this.userRepository.update(userId, { password: hashedPassword });
+  }
 }
