@@ -4,6 +4,7 @@ import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { JwtTokenService } from 'src/shared/services/jwt.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { CreateAdminDto } from './dto/create-admin.dto';
 import { RolesType } from 'src/shared/enums/roles.enum';
 import { UsersService } from '../users/users.service';
 import { OtpVerificationService } from 'src/shared/services/otp-verification.service';
@@ -60,11 +61,34 @@ export class AuthService {
     await this.usersService.upsert({
       ...createUserDto,
       password: hashedPassword,
-      roleId: RolesType.USER,
+      role: { id: RolesType.USER },
     });
-    this.otpVerificationService.sendOtp(createUserDto.email);
+
+    await this.otpVerificationService.sendOtp(createUserDto.email);
     return {
       message: 'User registered successfully, please verify your email.',
+    };
+  }
+
+  async createAdmin(
+    createAdminDto: CreateAdminDto,
+  ): Promise<{ message: string }> {
+    const { email, password } = createAdminDto;
+    const existingUser = await this.usersService.findOneByVerifiedEmail(email);
+    if (existingUser) {
+      throw new UnauthorizedException('Email is already in use');
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await this.usersService.create({
+      ...createAdminDto,
+      password: hashedPassword,
+      isAccountVerified: true,
+      role: { id: RolesType.ADMIN },
+    });
+
+    return {
+      message: 'Admin user created successfully',
     };
   }
 }

@@ -4,11 +4,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DeepPartial, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { PaginationOptions } from 'src/shared/interfaces/pagination';
 import { PaginationService } from 'src/shared/services/pagination.service';
-import { CreateUserDto } from '../auth/dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { FileService } from 'src/shared/services/file.service';
@@ -24,19 +23,19 @@ export class UsersService {
     private readonly configService: ConfigService,
   ) {}
 
-  async create(createUserDto: CreateUserDto): Promise<User> {
+  async create(createUserDto: DeepPartial<User>): Promise<User> {
     const newUser = this.userRepository.create({
       ...createUserDto,
-      role: { id: createUserDto.roleId },
+      role: { id: createUserDto.role.id },
     });
     return await this.userRepository.save(newUser);
   }
 
-  async upsert(createUserDto: CreateUserDto) {
+  async upsert(createUserDto: DeepPartial<User>) {
     return this.userRepository.upsert(
       {
         ...createUserDto,
-        role: { id: createUserDto.roleId },
+        role: { id: createUserDto.role.id },
       },
       ['email'],
     );
