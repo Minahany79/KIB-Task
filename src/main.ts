@@ -6,7 +6,9 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+  );
   app.setGlobalPrefix(process.env.API_GLOBAL_PREFIX);
 
   // Configure static file serving
@@ -14,7 +16,7 @@ async function bootstrap() {
     prefix: '/assets',
   });
 
-  await app.listen(process.env.PORT || 3000);
+  await app.listen(process.env.PORT);
   console.log(`Application is running on: ${await app.getUrl()}`);
 }
 bootstrap();

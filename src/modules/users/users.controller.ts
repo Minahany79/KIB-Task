@@ -20,6 +20,7 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { GetUser } from 'src/shared/decorators/get-user.decorator';
 import { PicturePipe } from 'src/shared/pipes/picture.pipe';
 import { User } from './entities/user.entity';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @UseGuards(AuthGuard, RolesGuard)
 @Controller('users')
@@ -81,5 +82,17 @@ export class UsersController {
     @UploadedFile(PicturePipe) profilePic: Express.Multer.File,
   ) {
     return await this.usersService.updateProfilePicture(userId, profilePic);
+  }
+
+  @Patch('profile')
+  @Roles(RolesType.USER, RolesType.ADMIN, RolesType.TEACHER)
+  async updateProfile(
+    @GetUser('id') userId: string,
+    @Body() updateProfileDto: UpdateProfileDto,
+  ) {
+    await this.usersService.updateProfile(userId, updateProfileDto);
+    return {
+      message: 'Profile updated successfully',
+    };
   }
 }

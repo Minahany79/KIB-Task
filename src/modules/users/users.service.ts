@@ -128,4 +128,10 @@ export class UsersService {
   async updatePassword(userId: string, hashedPassword: string): Promise<void> {
     await this.userRepository.update(userId, { password: hashedPassword });
   }
+
+  async updateProfile(userId: string, updateProfileDto: DeepPartial<User>) {
+    return await this.userRepository.update(userId, {
+      ...updateProfileDto,
+    });
+  }
 }
