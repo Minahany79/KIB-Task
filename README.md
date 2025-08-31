@@ -1,61 +1,139 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# TMDB API Integration with NestJS
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS application that integrates with The Movie Database (TMDB) API to provide movie information, ratings, and watchlist functionality.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
+## Features
+
+- Integration with TMDB API
+- Movie search and filtering
+- User ratings
+- Personal watchlist
+- Caching with Redis
+- Authentication and authorization
+- API documentation with Swagger
+- Docker containerization
 </p>
   <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
   [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Prerequisites
 
-## Installation
+- Node.js (v18 or later)
+- Docker and Docker Compose
+- TMDB API Key (get it from https://www.themoviedb.org/settings/api)
+
+## Getting Started
+
+1. Clone the repository:
 
 ```bash
-$ yarn install
+git clone <repository-url>
+cd <repository-name>
 ```
 
-## Running the app
+2. Create a `.env` file in the project root with the following content:
+
+```env
+# Database
+DATABASE_HOST=postgres
+DATABASE_PORT=5432
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=postgres
+DATABASE_NAME=tmdb_app
+
+# Redis
+REDIS_HOST=redis
+REDIS_PORT=6379
+
+# JWT
+JWT_SECRET=your-jwt-secret-key
+JWT_EXPIRATION=1d
+
+# TMDB
+TMDB_API_KEY=your-tmdb-api-key
+
+# App
+PORT=8080
+NODE_ENV=development
+```
+
+3. Start the application using Docker Compose:
 
 ```bash
-# development
-$ yarn run start
-
-# watch mode
-$ yarn run start:dev
-
-# production mode
-$ yarn run start:prod
+docker-compose up --build
 ```
 
-## Test
+The application will be available at http://localhost:8080
+
+## API Documentation
+
+Once the application is running, you can access the Swagger API documentation at:
+http://localhost:8080/api/docs
+
+## Project Structure
+
+- `src/modules/movies` - Movie-related functionality and TMDB integration
+- `src/modules/ratings` - User movie ratings
+- `src/modules/watchlist` - User watchlist management
+- `src/modules/auth` - Authentication and authorization
+- `src/modules/users` - User management
+- `src/shared` - Shared utilities, services, and decorators
+
+## API Endpoints
+
+### Movies
+
+- `GET /api/movies` - List all movies with pagination and filtering
+- `GET /api/movies/search` - Search movies by title
+- `GET /api/movies/:id` - Get movie details
+- `POST /api/movies/sync/popular` - Sync popular movies (admin only)
+- `POST /api/movies/sync/genres` - Sync movie genres (admin only)
+
+### Ratings
+
+- `POST /api/ratings/:movieId` - Rate a movie
+- `GET /api/ratings/:movieId` - Get user's rating for a movie
+- `GET /api/ratings/:movieId/average` - Get movie's average rating
+
+### Watchlist
+
+- `POST /api/watchlist/:movieId` - Add movie to watchlist
+- `DELETE /api/watchlist/:movieId` - Remove movie from watchlist
+- `GET /api/watchlist` - Get user's watchlist
+- `GET /api/watchlist/:movieId/status` - Check if movie is in watchlist
+
+## Testing
+
+Run tests:
 
 ```bash
 # unit tests
-$ yarn run test
+npm run test
 
 # e2e tests
-$ yarn run test:e2e
+npm run test:e2e
+```
 
-# test coverage
-$ yarn run test:cov
+## Database Migrations
+
+Generate a migration:
+
+```bash
+npm run migration:generate migrations/MigrationName
+```
+
+Run migrations:
+
+```bash
+npm run migration:run
+```
+
+Revert migrations:
+
+```bash
+npm run migration:revert
 ```
 
 ## Support
